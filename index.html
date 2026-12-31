@@ -60,6 +60,8 @@ input[type=text], input[type=search], select {
 .set.best { background: var(--best); color: #111; }
 .sets .plain { padding: 0 6px; }
 
+.name { border: 0; padding: 0; text-align: left; font-weight: 700; text-decoration: underline dotted 1px; text-underline-offset: 5px; }
+
 /* drag to reorder */
 [data-drag] .grab { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .handle { border: 0; width: 40px; padding: 0; margin-left: -10px; flex: none; font-size: 22px; touch-action: none; cursor: grab; }
@@ -110,6 +112,11 @@ dialog[open] { display: flex; flex-direction: column; }
     <button class="plain" data-a="closePicker">Cancel</button>
   </div>
   <div id="list"></div>
+</dialog>
+<dialog id="rename" aria-label="Rename exercise">
+  <div class="row"><b>Rename exercise</b><button class="plain" data-a="closeRename">Cancel</button></div>
+  <input type="text" id="newName" aria-label="Exercise name" autocomplete="off" style="margin:8px 0 14px">
+  <div id="renameHow"></div>
 </dialog>
 <input type="file" id="file" accept=".json,application/json" hidden>
 
@@ -276,7 +283,7 @@ const fit = box => { box.style.width = Math.max(box.dataset.f === 'w' ? 2 : 1, b
 
 // ---------- Screens ----------
 
-const grab = name => `<div class="grab"><button class="handle" aria-label="Move ${esc(name)}, use the arrow keys">≡</button><h2>${esc(name)}</h2></div>`;
+const grab = name => `<div class="grab"><button class="handle" aria-label="Move ${esc(name)}, use the arrow keys">≡</button><h2><button class="name" data-a="rename" aria-label="Rename ${esc(name)}">${esc(name)}</button></h2></div>`;
 
 let update = ''; // '', checking, ready, latest or offline
 let tab = 'train', chosen = '', editingRoutine = null;
@@ -306,6 +313,7 @@ const views = {
             <button data-a="routineSets" data-i="${i}" data-by="1" aria-label="More sets">+</button>
           </div></div>
         <div class="actions">
+          <button class="plain" data-a="rename">Rename</button>
           <button class="plain danger" data-a="routineDrop" data-i="${i}">Remove</button>
         </div>
       </section>`).join('')}
@@ -455,6 +463,34 @@ function renderPicker() {
     + (isNew ? `<button data-a="pick" data-name="${esc(q)}"><b>Add “${esc(q)}”</b></button>` : '');
 }
 
+// ---------- Renaming ----------
+// Past workouts, routines and notes find an exercise by its name, so a rename can update them all.
+
+let renaming = null; // { i, name }
+const exerciseList = () => db.active && tab === 'train' ? db.active.ex : findRoutine(editingRoutine).ex;
+const uses = name => ({
+  past: db.workouts.filter(w => w.ex.some(e => same(e.name, name))).length,
+  lists: db.routines.filter(r => r.ex.some(e => same(e.name, name))).length + (db.active && db.active.ex.some(e => same(e.name, name)) ? 1 : 0),
+});
+function renderRename() {
+  const to = $('#newName').value.trim(), old = renaming.name, { past, lists } = uses(old);
+  const taken = to && !same(to, old) && (uses(to).past || db.notes[to.toLowerCase()]);
+  if (!to || to === old) $('#renameHow').innerHTML = '';
+  else if (same(to, old) || (!past && lists < 2)) $('#renameHow').innerHTML = '<button class="primary wide" data-a="renameAll">Save</button>';
+  else $('#renameHow').innerHTML = `
+    <button class="primary wide" style="margin-bottom:4px" data-a="renameAll">Rename everywhere</button>
+    <p class="dim" style="margin-bottom:20px">Same exercise, new name. Your ${past ? `${past} past workout${past === 1 ? '' : 's'} and ` : ''}routines change too, so its history and best stay with it.${taken ? ' You already have an exercise with this name, so the two histories become one.' : ''}</p>
+    <button class="wide" style="margin-bottom:4px" data-a="renameHere">Swap it here only</button>
+    <p class="dim">A different exercise. Past workouts and other routines keep the old name.</p>`;
+}
+function renameEverywhere(from, to) {
+  const lists = [...db.workouts, ...db.routines, ...(db.active ? [db.active] : [])];
+  for (const x of lists) for (const e of x.ex) if (same(e.name, from)) e.name = to;
+  const a = from.trim().toLowerCase(), b = to.toLowerCase(), note = db.notes[a];
+  if (a !== b) { delete db.notes[a]; if (note && !db.notes[b]) db.notes[b] = note; }
+  if (same(chosen, from)) chosen = to;
+}
+
 // ---------- Actions ----------
 
 // Also carries the new weight to later unlogged sets that had the same one
@@ -534,6 +570,24 @@ const actions = {
     db.active.ex.splice(d.i, 1); sel = null; save(); render();
   },
   openPicker() { $('#search').value = ''; renderPicker(); $('#picker').showModal(); $('#list').scrollTop = 0; },
+  rename(d, el) {
+    const i = +el.closest('[data-drag]').dataset.drag;
+    renaming = { i, name: exerciseList()[i].name };
+    $('#newName').value = renaming.name; renderRename();
+    $('#rename').showModal(); $('#newName').focus();
+  },
+  closeRename() { $('#rename').close(); },
+  renameAll() {
+    renameEverywhere(renaming.name, $('#newName').value.trim());
+    save(); $('#rename').close(); render();
+  },
+  renameHere() {
+    const list = exerciseList(), e = list[renaming.i], to = $('#newName').value.trim();
+    // In a workout with nothing logged for it yet, fill in the new exercise's own last numbers
+    if (list === (db.active && db.active.ex) && !e.sets.some(s => s.done)) list[renaming.i] = newExercise(to, e.sets.length);
+    else e.name = to;
+    save(); $('#rename').close(); render();
+  },
   closePicker() { $('#picker').close(); },
   pick(d) {
     if (db.active && tab === 'train') { db.active.ex.push(newExercise(d.name)); sel = { i: db.active.ex.length - 1, j: 0 }; }
@@ -593,12 +647,13 @@ const actions = {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
-  if (b) actions[b.dataset.a](b.dataset);
+  if (b && !(Date.now() - dropped < 400 && b.dataset.a === 'rename')) actions[b.dataset.a](b.dataset, b);
   keepAwake();
 });
 document.addEventListener('input', e => {
   const { f, i, j } = e.target.dataset, v = e.target.value;
   if (e.target.id === 'search') return renderPicker();
+  if (e.target.id === 'newName') return renderRename();
   if (f === 'chosen') { chosen = v; return render(); }
   if (f === 'name') db.active.name = v;
   else if (f === 'rname') findRoutine(editingRoutine).name = v;
@@ -615,7 +670,7 @@ document.addEventListener('focusin', e => { if (e.target.matches('#entry input')
 // Drag the ≡ handle, or hold the exercise name for a moment and then drag.
 
 const HOLD = 350; // ms
-let drag = null, hold = null;
+let drag = null, hold = null, dropped = 0; // dropped: when the last drag ended, so letting go isn't taken as a tap
 
 function moveExercise(from, to) {
   const ex = db.active ? db.active.ex : findRoutine(editingRoutine).ex;
@@ -663,7 +718,7 @@ function endDrag(drop) {
   clearTimeout(hold && hold.timer); hold = null;
   if (!drag) return;
   const { from, to, card, cards } = drag;
-  drag = null;
+  drag = null; dropped = Date.now();
   $('#app').classList.remove('sliding'); card.classList.remove('dragging');
   cards.forEach(c => { c.style.transform = ''; });
   if (drop && from !== to) moveExercise(from, to);
