@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gym</title>
+<title>lift</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-2.png">
 <link rel="icon" href="icon-2.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="apple-mobile-web-app-title" content="lift">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
@@ -60,6 +60,13 @@ input[type=text], input[type=search], select {
 .set.best { background: var(--best); color: #111; }
 .sets .plain { padding: 0 6px; }
 
+/* drag to reorder */
+[data-drag] .grab { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.handle { border: 0; width: 40px; padding: 0; margin-left: -10px; flex: none; font-size: 22px; touch-action: none; cursor: grab; }
+.dragging { position: relative; z-index: 1; background: var(--bg); outline: 2px solid var(--ink); outline-offset: 6px; }
+.sliding [data-drag]:not(.dragging) { transition: transform .15s; }
+@media (prefers-reduced-motion: reduce) { .sliding [data-drag]:not(.dragging) { transition: none; } }
+
 /* active workout */
 .bar {
   position: sticky; top: 0; z-index: 2; background: var(--bg); min-height: 44px;
@@ -69,6 +76,7 @@ input[type=text], input[type=search], select {
 .active-view.logging { padding-bottom: calc(env(safe-area-inset-bottom) + 290px); }
 .over #rest { background: var(--best); color: #111; padding: 0 6px; }
 #dock { position: fixed; inset: auto 0 0; background: var(--bg); border-top: 2px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+#update .row { max-width: 560px; margin: 0 auto; padding: 8px 16px; border-bottom: 1px solid var(--ink); }
 #entry { max-width: 560px; margin: 0 auto; padding: 0 16px; }
 #entry:not(:empty) { padding-top: 6px; padding-bottom: 12px; }
 .big { display: flex; align-items: center; font-size: 40px; font-weight: 700; line-height: 1; }
@@ -95,7 +103,7 @@ dialog[open] { display: flex; flex-direction: column; }
 </head>
 <body>
 <main id="app"></main>
-<div id="dock"><div id="entry"></div><nav id="tabs"></nav></div>
+<div id="dock"><div id="update"></div><div id="entry"></div><nav id="tabs"></nav></div>
 <dialog id="picker" aria-label="Add exercise">
   <div class="row">
     <input type="search" id="search" placeholder="Search or type a new one" aria-label="Exercise name" autocomplete="off">
@@ -268,6 +276,9 @@ const fit = box => { box.style.width = Math.max(box.dataset.f === 'w' ? 2 : 1, b
 
 // ---------- Screens ----------
 
+const grab = name => `<div class="grab"><button class="handle" aria-label="Move ${esc(name)}, use the arrow keys">≡</button><h2>${esc(name)}</h2></div>`;
+
+let update = ''; // '', checking, ready, latest or offline
 let tab = 'train', chosen = '', editingRoutine = null;
 
 const views = {
@@ -287,15 +298,14 @@ const views = {
     const r = findRoutine(editingRoutine);
     return `<div class="bar row"><b>Edit routine</b><button class="primary" data-a="closeRoutine">Done</button></div>
       <input type="text" class="title-input" data-f="rname" value="${esc(r.name)}" placeholder="Routine name" aria-label="Routine name" autocomplete="off">
-      ${r.ex.map((e, i) => `<section class="card">
-        <div class="row"><h2>${esc(e.name)}</h2>
+      ${r.ex.map((e, i) => `<section class="card" data-drag="${i}">
+        <div class="row">${grab(e.name)}
           <div class="row" style="gap:4px;white-space:nowrap">
             <button data-a="routineSets" data-i="${i}" data-by="-1" aria-label="Fewer sets">−</button>
             <span style="min-width:56px;text-align:center">${e.sets} set${e.sets === 1 ? '' : 's'}</span>
             <button data-a="routineSets" data-i="${i}" data-by="1" aria-label="More sets">+</button>
           </div></div>
         <div class="actions">
-          ${i ? `<button class="plain" data-a="routineUp" data-i="${i}">Move up</button>` : ''}
           <button class="plain danger" data-a="routineDrop" data-i="${i}">Remove</button>
         </div>
       </section>`).join('')}
@@ -310,8 +320,8 @@ const views = {
       <input type="text" class="title-input" data-f="name" value="${esc(a.name)}" aria-label="Workout name" autocomplete="off">
       ${a.ex.map((e, i) => {
         const last = sessions(e.name)[0], best = bestSet(e.name);
-        return `<section class="card">
-          <div class="row"><h2>${esc(e.name)}</h2><button class="plain dim" data-a="dropEx" data-i="${i}" aria-label="Remove ${esc(e.name)}">remove</button></div>
+        return `<section class="card" data-drag="${i}">
+          <div class="row">${grab(e.name)}<button class="plain dim" data-a="dropEx" data-i="${i}" aria-label="Remove ${esc(e.name)}">remove</button></div>
           <p class="dim">${last ? `Last ${setsText(last.sets)}<br>Best ${setText(best)}` : 'First time'}</p>
           <input type="text" class="note" data-f="note" data-i="${i}" value="${esc(db.notes[e.name.toLowerCase()] || '')}" placeholder="Add a note" aria-label="Note for ${esc(e.name)}" autocomplete="off">
           <div class="sets" id="sets-${i}">${setBoxes(i)}</div>
@@ -372,6 +382,12 @@ const views = {
         <p class="dim">The rest timer in your workout is highlighted when it's up.</p>
       </section>
       <section class="card">
+        <h2>Updates</h2>
+        <p class="dim">This version is from ${new Date(document.lastModified).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}.</p>
+        <button class="wide" data-a="${update === 'ready' ? 'reload' : 'checkUpdate'}" style="margin:8px 0 0">${
+          { ready: 'Update ready, reload', checking: 'Checking…', latest: 'Up to date, check again', offline: "Couldn't check, try again" }[update] || 'Check for updates'}</button>
+      </section>
+      <section class="card">
         <h2>Backup</h2>
         <p class="dim">Your workout log (${db.workouts.length} so far) is stored only on this phone. Deleting the app deletes it, so save a copy to Files now and then.</p>
         <button class="wide" data-a="backup" style="margin-top:8px">Save backup</button>
@@ -386,6 +402,8 @@ function render() {
   if (view === 'active' && !selected()) sel = nextSet(sel ? sel.i : 0);
   $('#app').className = view === 'active' ? 'active-view logging' : view === 'routine' ? 'active-view' : '';
   $('#app').innerHTML = views[view]();
+  $('#update').innerHTML = update === 'ready' && !db.active && tab !== 'settings'
+    ? '<div class="row"><span>Update ready</span><button class="primary" data-a="reload">Reload</button></div>' : '';
   $('#entry').innerHTML = view === 'active' ? entryBar() : '';
   document.querySelectorAll('#entry input').forEach(fit);
   $('#tabs').innerHTML = ['train', 'history', 'progress', 'settings'].map(t =>
@@ -476,7 +494,6 @@ const actions = {
     editingRoutine = null; save(); render(); scrollTo(0, 0);
   },
   routineSets(d) { const e = findRoutine(editingRoutine).ex[d.i]; e.sets = Math.max(1, e.sets + +d.by); save(); render(); },
-  routineUp(d) { const ex = findRoutine(editingRoutine).ex, i = +d.i; ex.splice(i - 1, 0, ex.splice(i, 1)[0]); save(); render(); },
   routineDrop(d) { findRoutine(editingRoutine).ex.splice(d.i, 1); save(); render(); },
   saveRoutine(d) {
     const w = db.workouts.find(x => x.id === d.id);
@@ -553,6 +570,13 @@ const actions = {
     db.workouts = db.workouts.filter(w => w.id !== d.id); save(); render();
   },
 
+  reload() { location.reload(); },
+  async checkUpdate() {
+    update = 'checking'; render();
+    await lookForUpdate();
+    if (tab === 'settings') render();
+  },
+
   unit() { db.unit = db.unit === 'lb' ? 'kg' : 'lb'; save(); render(); },
   async backup() {
     const name = `gym-backup-${new Date().toLocaleDateString('en-CA')}.json`;
@@ -586,6 +610,87 @@ document.addEventListener('input', e => {
   save();
 });
 document.addEventListener('focusin', e => { if (e.target.matches('#entry input')) e.target.select(); });
+
+// ---------- Drag to reorder exercises ----------
+// Drag the ≡ handle, or hold the exercise name for a moment and then drag.
+
+const HOLD = 350; // ms
+let drag = null, hold = null;
+
+function moveExercise(from, to) {
+  const ex = db.active ? db.active.ex : findRoutine(editingRoutine).ex;
+  const current = db.active && sel && ex[sel.i];
+  ex.splice(to, 0, ex.splice(from, 1)[0]);
+  if (current) sel.i = ex.indexOf(current);
+  save(); render();
+}
+function startDrag(card, id, y) {
+  const cards = [...document.querySelectorAll('[data-drag]')];
+  const boxes = cards.map(c => { const b = c.getBoundingClientRect(); return { top: b.top + scrollY, h: b.height }; });
+  const from = cards.indexOf(card);
+  if (document.activeElement) document.activeElement.blur();
+  drag = { card, id, cards, boxes, from, to: from, y, startY: y + scrollY };
+  card.classList.add('dragging'); $('#app').classList.add('sliding');
+  try { card.setPointerCapture(id); } catch {}
+  requestAnimationFrame(autoScroll);
+}
+function placeDrag() {
+  const { card, cards, boxes, from } = drag, dy = drag.y + scrollY - drag.startY;
+  const top = boxes[from].top + dy, bottom = top + boxes[from].h;
+  card.style.transform = `translateY(${dy}px)`;
+  // A neighbour gives way once the dragged card's edge passes its middle
+  let to = from;
+  boxes.forEach((b, i) => {
+    const middle = b.top + b.h / 2;
+    if (i < from && top < middle) to = Math.min(to, i);
+    if (i > from && bottom > middle) to = Math.max(to, i);
+  });
+  drag.to = to;
+  cards.forEach((c, i) => {
+    if (i === from) return;
+    const shift = i > from && i <= to ? -boxes[from].h : i < from && i >= to ? boxes[from].h : 0;
+    c.style.transform = shift ? `translateY(${shift}px)` : '';
+  });
+}
+function autoScroll() {
+  if (!drag) return;
+  const top = 110, bottom = $('#dock').getBoundingClientRect().top - 80;
+  const by = drag.y < top ? -8 : drag.y > bottom ? 8 : 0;
+  if (by) { scrollBy(0, by); placeDrag(); }
+  requestAnimationFrame(autoScroll);
+}
+function endDrag(drop) {
+  clearTimeout(hold && hold.timer); hold = null;
+  if (!drag) return;
+  const { from, to, card, cards } = drag;
+  drag = null;
+  $('#app').classList.remove('sliding'); card.classList.remove('dragging');
+  cards.forEach(c => { c.style.transform = ''; });
+  if (drop && from !== to) moveExercise(from, to);
+}
+document.addEventListener('pointerdown', e => {
+  const area = e.target.closest('.grab');
+  if (!area || drag || !e.isPrimary || e.button) return;
+  const card = area.closest('[data-drag]');
+  if (e.target.closest('.handle')) return startDrag(card, e.pointerId, e.clientY);
+  hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { startDrag(card, e.pointerId, hold.y); hold = null; }, HOLD) };
+});
+document.addEventListener('pointermove', e => {
+  if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 8) { clearTimeout(hold.timer); hold = null; }
+  if (drag && e.pointerId === drag.id) { drag.y = e.clientY; placeDrag(); }
+});
+document.addEventListener('pointerup', () => endDrag(true));
+document.addEventListener('pointercancel', () => endDrag(false));
+document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false }); // stop the page scrolling
+document.addEventListener('contextmenu', e => { if (drag || hold) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (!e.target.matches('.handle') || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const from = +e.target.closest('[data-drag]').dataset.drag, to = from + (e.key === 'ArrowUp' ? -1 : 1);
+  if (to < 0 || to >= document.querySelectorAll('[data-drag]').length) return;
+  moveExercise(from, to);
+  $(`[data-drag="${to}"] .handle`).focus();
+});
 
 $('#file').addEventListener('change', async e => {
   const file = e.target.files[0];
@@ -623,7 +728,37 @@ save();
 render();
 keepAwake();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- Updates ----------
+// Looks for a new version when the app opens or comes back to the front. sw.js does the downloading.
+
+let lastLook = 0;
+async function lookForUpdate() {
+  lastLook = Date.now();
+  let answer = 'offline';
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    reg.update().catch(() => {});
+    answer = await new Promise(done => {
+      const line = new MessageChannel();
+      line.port1.onmessage = e => done(e.data);
+      setTimeout(done, 15000, 'offline');
+      reg.active.postMessage('check', [line.port2]);
+    });
+  } catch {}
+  update = answer;
+}
+async function lookQuietly() {
+  if (update === 'ready' || Date.now() - lastLook < 60000) return;
+  await lookForUpdate();
+  if (update !== 'ready') { update = ''; return; }
+  const busy = document.activeElement && document.activeElement.matches('input') || drag || hold;
+  if (!db.active && !busy) render();
+}
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(lookQuietly).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lookQuietly(); });
+}
 </script>
 </body>
 </html>
