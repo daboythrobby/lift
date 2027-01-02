@@ -307,12 +307,22 @@ function calendar(bests) {
 }
 const notBackedUp = () => db.workouts.filter(w => w.end > (db.lastBackup || 0)).length;
 const findRoutine = id => db.routines.find(r => r.id === id);
-const lastDone = r => newestFirst().find(w => w.routine ? w.routine === r.id : same(w.name, r.name));
+const lastDone = r => newestFirst().find(w => w.routine === r.id || (!findRoutine(w.routine) && same(w.name, r.name)));
 const toRoutine = w => ({ id: newId(), name: w.name, ex: w.ex.map(e => ({ name: e.name, sets: e.sets.length })) });
+
+// Identical copies of a routine are dropped. Copies that differ are left for you to choose between on the Train tab.
+const twins = (r, list) => list.filter(x => x !== r && same(x.name, r.name));
+function dropCopies(d) {
+  const seen = new Set();
+  d.routines = d.routines.filter(r => {
+    const k = JSON.stringify([r.name.trim().toLowerCase(), r.ex.map(e => [e.name.trim().toLowerCase(), e.sets])]);
+    return !seen.has(k) && seen.add(k);
+  });
+}
 
 // First run, or data from before routines could be edited
 function addRoutines(d) {
-  if (d.routines) return;
+  if (d.routines) return dropCopies(d);
   const hidden = d.hidden || [], seen = new Set(hidden.concat('workout'));
   d.routines = [];
   const add = x => { const k = x.name.toLowerCase(); if (!seen.has(k)) { seen.add(k); d.routines.push(toRoutine(x)); } };
@@ -432,7 +442,9 @@ const views = {
         <div class="row"><h2>${esc(r.name)}</h2><button data-a="start" data-id="${esc(r.id)}">Start</button></div>
         <p class="dim">${last ? 'Last done ' + ago(last.start) : 'Not done yet'}</p>
         <p>${esc(r.ex.map(e => e.name).join(', ')) || 'No exercises yet'}</p>
-        <div class="actions"><button class="plain" data-a="editRoutine" data-id="${esc(r.id)}">Edit routine</button></div>
+        ${twins(r, db.routines).length ? `<p class="dim">${esc(r.ex.map(e => e.sets).join(', '))} sets. You have more than one ${esc(r.name)}.</p>` : ''}
+        <div class="actions"><button class="plain" data-a="editRoutine" data-id="${esc(r.id)}">Edit routine</button>
+          ${twins(r, db.routines).length ? `<button class="plain" data-a="keepRoutine" data-id="${esc(r.id)}">Keep only this one</button>` : ''}</div>
       </section>`; }).join('')}
       <button class="wide" data-a="newRoutine">New routine</button>`;
   },
@@ -672,10 +684,19 @@ const actions = {
   },
   routineSets(d) { const e = findRoutine(editingRoutine).ex[d.i]; e.sets = Math.max(1, e.sets + +d.by); save(); render(); },
   routineDrop(d) { findRoutine(editingRoutine).ex.splice(d.i, 1); save(); render(); },
+  keepRoutine(d) {
+    const r = findRoutine(d.id), extra = twins(r, db.routines);
+    if (!confirm(`Remove the other ${r.name}? Your past workouts stay.`)) return;
+    db.routines = db.routines.filter(x => !extra.includes(x)); save(); render();
+  },
   saveRoutine(d) {
     const w = db.workouts.find(x => x.id === d.id);
-    const r = toRoutine(w);
-    db.routines.push(r); editingRoutine = r.id; tab = 'train'; save(); render(); scrollTo(0, 0);
+    let r = findRoutine(w.routine) || db.routines.find(x => same(x.name, w.name));
+    if (r) {
+      if (!confirm(`You already have ${r.name}. Change it to match this workout?`)) return;
+      r.ex = toRoutine(w).ex;
+    } else db.routines.push(r = toRoutine(w));
+    editingRoutine = r.id; tab = 'train'; save(); render(); scrollTo(0, 0);
   },
 
   select(d) { sel = { i: +d.i, j: +d.j }; render(); },
