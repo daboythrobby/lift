@@ -5,27 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>lift</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-2.png">
-<link rel="icon" href="icon-2.png">
+<link rel="apple-touch-icon" href="icon-3.png">
+<link rel="icon" href="icon-3.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="lift">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff">
 <style>
-:root { color-scheme: light dark; --bg: #fff; --ink: #111; --dim: #666; --best: #ffe45c; }
-@media (prefers-color-scheme: dark) { :root { --bg: #000; --ink: #f2f2f2; --dim: #a3a3a3; } }
+:root { color-scheme: only light; --bg: #fff; --ink: #111; --dim: #626262; --best: #ffe45c; }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--ink); text-transform: lowercase;
-  font: 17px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font: 500 17px/1.4 ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif; font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
 }
 main {
   max-width: 560px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px);
 }
-h1, h2 { font-size: 17px; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
-h1 { margin-bottom: 12px; }
+h1, h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+h1 { font-size: 34px; letter-spacing: -.5px; margin: 6px 0 14px; }
 p { margin: 2px 0; }
 .dim { color: var(--dim); font-size: 15px; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -38,29 +36,63 @@ button {
 }
 button:active { opacity: .5; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.primary { background: var(--ink); color: var(--bg); font-weight: 700; }
+.primary { background: var(--ink); color: var(--bg); font-weight: 800; }
 .wide { width: 100%; min-height: 50px; margin-bottom: 14px; }
 .plain { border: 0; padding: 6px 0; text-decoration: underline; text-underline-offset: 5px; }
 .actions { display: flex; flex-wrap: wrap; gap: 0 22px; }
 input[type=text], input[type=search], select {
   width: 100%; min-height: 48px; border: 1px solid var(--ink); background: var(--bg); padding: 6px 12px;
 }
-.title-input { font-weight: 700; border: 0 !important; padding: 0 !important; }
-.note { min-height: 40px !important; border: 0 !important; padding: 0 !important; color: var(--dim); font-size: 16px; }
+.title-input { font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: -.5px; border: 0 !important; padding: 0 !important; }
+.note { min-height: 40px !important; max-width: 100%; border: 0 !important; padding: 0 !important; color: var(--dim); font-size: 16px; }
+.note::placeholder { color: var(--dim); opacity: 1; }
 
-/* sets: one box each */
-.sets { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+/* sets: one box each, last time above now */
+.sets { display: grid; grid-template-columns: 40px 1fr 36px; gap: 6px; }
+.labels { font-size: 15px; line-height: 20px; color: var(--dim); padding-top: 6px; }
+.labels b { display: block; line-height: 26px; font-weight: 600; color: var(--ink); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .set {
-  min-width: 76px; padding: 4px 8px; text-align: left; line-height: 22px; white-space: nowrap;
-  border: 2px solid var(--ink); scroll-margin: 130px 0 320px;
+  height: 60px; padding: 0; text-align: center; white-space: nowrap; overflow: hidden;
+  border: 2px solid var(--ink); font-size: 19px; line-height: 26px; font-weight: 800; scroll-margin: 130px 0 320px;
 }
-.set small { display: block; font-size: 13px; line-height: 16px; }
-.set.todo { border: 2px dashed var(--dim); color: var(--dim); }
-.set.sel { border: 2px solid var(--ink); color: var(--ink); outline: 2px solid var(--ink); outline-offset: 2px; }
-.set.best { background: var(--best); color: #111; }
-.sets .plain { padding: 0 6px; }
+.set small { display: block; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--dim); }
+.set.long { font-size: 16px; }
+.set.todo { border-style: dashed; border-color: var(--dim); color: var(--dim); }
+.set.sel { border: 2px solid var(--ink); background: var(--ink); color: var(--bg); }
+.set.sel small { color: inherit; opacity: .8; }
+.set.best { border-color: #111; background: var(--best); color: #111; }
+.set.best small { color: #4d4826; opacity: 1; }
+.set.best.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+.set.warm { border-width: 1px; font-weight: 500; }
+.add { border: 0; padding: 0; height: 60px; font-size: 26px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.chips span { border: 2px solid var(--ink); padding: 3px 9px; font-weight: 700; }
+.chips .warm { border-width: 1px; font-weight: 500; color: var(--dim); }
+.chips .best { background: var(--best); border-color: #111; color: #111; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 14px; }
+.week span { border: 2px dashed var(--dim); color: var(--dim); text-align: center; padding: 5px 0; font-weight: 700; }
+.week .today { border-style: solid; border-color: var(--ink); color: var(--ink); }
+.week .on { border: 2px solid var(--ink); background: var(--ink); color: var(--bg); }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 6px 0 16px; text-align: center; }
+.cal > * { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 0; border: 2px solid transparent; }
+.cal .dow { min-height: 24px; font-size: 15px; color: var(--dim); }
+.cal .off { color: var(--dim); }
+.cal .today { border-color: var(--ink); color: var(--ink); }
+.cal .on { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 800; }
+.cal .best { background: var(--best); border-color: #111; color: #111; }
+.cal .picked { outline: 3px solid var(--ink); outline-offset: 1px; }
+.cal-head button { width: 48px; padding: 0; font-size: 24px; border: 0; }
+.cal-head button:disabled { visibility: hidden; }
+.remind { margin-bottom: 14px; background: var(--best); color: #111; padding: 6px 6px 6px 12px; }
+.remind button { border-color: #111; }
+.tools { gap: 6px; }
+.tools button { white-space: nowrap; }
+.tools button:disabled { text-decoration: none; }
+.tools [aria-pressed=true] { color: var(--ink); font-weight: 800; }
+#plates { margin: 0 0 8px; font-weight: 700; }
 
-.name { border: 0; padding: 0; text-align: left; font-weight: 700; text-decoration: underline dotted 1px; text-underline-offset: 5px; }
+.name { border: 0; padding: 0; text-align: left; font-weight: 800; text-decoration: underline dotted 1px; text-underline-offset: 5px; }
 
 /* drag to reorder */
 [data-drag] .grab { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -69,28 +101,42 @@ input[type=text], input[type=search], select {
 .sliding [data-drag]:not(.dragging) { transition: transform .15s; }
 @media (prefers-reduced-motion: reduce) { .sliding [data-drag]:not(.dragging) { transition: none; } }
 
+/* in a workout: hold the name to drag, so the handle only shows for keyboards */
+.logging .handle:not(:focus-visible) { position: absolute; width: 1px; min-height: 0; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.logging .name { text-decoration: none; }
+.logging .card { border-top: 0; border-bottom: 1px solid var(--ink); padding: 5px 0 12px; }
+.logging .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.logging .head .grab { flex: 0 1 auto; min-height: 40px; }
+.logging .head .note { min-height: 32px !important; }
+
 /* active workout */
 .bar {
   position: sticky; top: 0; z-index: 2; background: var(--bg); min-height: 44px;
-  margin: 0 -16px 8px; padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; border-bottom: 1px solid var(--ink);
+  margin: 0 -16px 4px; padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; border-bottom: 2px solid var(--ink);
 }
 .active-view { padding-top: 0; }
-.active-view.logging { padding-bottom: calc(env(safe-area-inset-bottom) + 290px); }
+.timers { text-align: right; white-space: nowrap; line-height: 1.3; }
+.timers b { display: inline-block; font-weight: 800; }
+.active-view.logging { padding-bottom: calc(env(safe-area-inset-bottom) + 300px); }
 .over #rest { background: var(--best); color: #111; padding: 0 6px; }
 #dock { position: fixed; inset: auto 0 0; background: var(--bg); border-top: 2px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
 #update .row { max-width: 560px; margin: 0 auto; padding: 8px 16px; border-bottom: 1px solid var(--ink); }
 #entry { max-width: 560px; margin: 0 auto; padding: 0 16px; }
-#entry:not(:empty) { padding-top: 6px; padding-bottom: 12px; }
-.big { display: flex; align-items: center; font-size: 40px; font-weight: 700; line-height: 1; }
-.big input { min-height: 56px !important; border: 0 !important; padding: 0 !important; text-align: center; }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
-.steps button { padding: 0; }
+#entry:not(:empty) { padding-top: 4px; padding-bottom: 4px; }
+.steppers { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; margin-bottom: 8px; }
+.stepper { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; border: 2px solid var(--ink); font-size: 28px; font-weight: 800; }
+.stepper button { border: 0; padding: 0; min-height: 50px; font-size: 26px; font-weight: 500; }
+.stepper > div { display: flex; align-items: center; justify-content: center; min-width: 0; border: solid var(--ink); border-width: 0 1px; }
+.stepper input { min-height: 50px !important; border: 0 !important; padding: 0 !important; text-align: center; background: none !important; }
+.stepper input::placeholder { color: var(--dim); opacity: 1; }
+.log { width: 100%; min-height: 52px; display: flex; justify-content: center; font-size: 19px; font-weight: 800; align-items: center; white-space: nowrap; }
+.log span { overflow: hidden; text-overflow: ellipsis; }
 nav { display: flex; }
-#entry:not(:empty) + nav { border-top: 1px solid var(--ink); }
 .typing nav { display: none; }
 .typing #dock { padding-bottom: 0; }
-nav button { flex: 1; border: 0; min-height: 52px; padding: 4px 0; font-size: 15px; }
-nav button[aria-current=page] { font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+nav button { flex: 1; border: 0; min-height: 52px; padding: 4px 0; font-size: 16px; }
+nav button { color: var(--dim); }
+nav button[aria-current=page] { font-weight: 800; color: var(--ink); }
 
 /* add exercise */
 dialog {
@@ -113,10 +159,11 @@ dialog[open] { display: flex; flex-direction: column; }
   </div>
   <div id="list"></div>
 </dialog>
-<dialog id="rename" aria-label="Rename exercise">
-  <div class="row"><b>Rename exercise</b><button class="plain" data-a="closeRename">Cancel</button></div>
+<dialog id="rename" aria-label="Edit exercise">
+  <div class="row"><b>Edit exercise</b><button class="plain" data-a="closeRename">Cancel</button></div>
   <input type="text" id="newName" aria-label="Exercise name" autocomplete="off" style="margin:8px 0 14px">
   <div id="renameHow"></div>
+  <button class="wide" id="removeEx" style="margin-top:24px" data-a="removeHere">Remove from this workout</button>
 </dialog>
 <input type="file" id="file" accept=".json,application/json" hidden>
 
@@ -131,6 +178,9 @@ const ROUTINES = {
 };
 const DEFAULT_SETS = 3;
 const STEP = { lb: 5, kg: 2.5 }; // what the - and + buttons change
+const BAR = { lb: 45, kg: 20 };
+const PLATES = { lb: [45, 35, 25, 10, 5, 2.5], kg: [25, 20, 15, 10, 5, 2.5, 1.25] };
+const BACKUP_AFTER = 5; // remind after this many workouts without a backup
 const REST_CHOICES = [0, 60, 90, 120, 150, 180, 240, 300]; // seconds, 0 = no target
 const EXERCISES = [
   'Bench Press', 'Incline Bench Press', 'Dumbbell Bench Press', 'Incline Dumbbell Press', 'Chest Fly', 'Dip', 'Push-up',
@@ -144,7 +194,7 @@ const EXERCISES = [
 // ---------- Data (all of it lives in this phone's localStorage) ----------
 
 const KEY = 'gym';
-let db = { unit: 'lb', rest: 120, workouts: [], routines: null, notes: {}, active: null };
+let db = { unit: 'lb', rest: 120, workouts: [], routines: null, notes: {}, plates: {}, lastBackup: 0, active: null };
 const raw = localStorage.getItem(KEY);
 try { if (raw) db = { ...db, ...JSON.parse(raw) }; }
 catch { localStorage.setItem(KEY + '-damaged', raw); }
@@ -189,19 +239,73 @@ function sessions(name) {
   return out;
 }
 const scorer = sets => sets.some(s => s.w) ? oneRepMax : s => s.r; // bodyweight lifts are ranked by reps
+const working = sets => sets.filter(s => !s.warm); // warm-ups never count as a best
+const clean = s => ({ w: num(s.w), r: num(s.r), ...(s.warm && { warm: true }) });
 function bestSet(name) {
-  const sets = sessions(name).flatMap(x => x.sets), score = scorer(sets);
+  const sets = working(sessions(name).flatMap(x => x.sets)), score = scorer(sets);
   return sets.reduce((a, b) => a && score(a) >= score(b) ? a : b, null);
 }
 // Which set of the current workout beats your previous best (-1 if none)
 function pbIndex(e) {
   const old = bestSet(e.name);
   if (!old) return -1;
-  const now = e.sets.map(s => ({ w: num(s.w), r: num(s.r), done: s.done })), score = scorer([old, ...now.filter(s => s.done)]);
+  const now = e.sets.map(s => ({ w: num(s.w), r: num(s.r), done: s.done && !s.warm })), score = scorer([old, ...now.filter(s => s.done)]);
   let top = score(old), at = -1;
   now.forEach((s, j) => { if (s.done && s.r && score(s) > top) { top = score(s); at = j; } });
   return at;
 }
+// Every set that was a new best on the day
+function bestMarks() {
+  const marks = new Set(), seen = {};
+  for (const w of newestFirst().reverse()) for (const e of w.ex) {
+    const sets = working(e.sets), old = seen[e.name.toLowerCase()];
+    if (!sets.length) continue;
+    const weighted = sets.some(s => s.w) || !!(old && old.weighted), score = weighted ? oneRepMax : s => s.r;
+    const top = sets.reduce((a, b) => score(a) >= score(b) ? a : b);
+    if (old && score(top) > (weighted ? old.max : old.reps)) marks.add(top);
+    seen[e.name.toLowerCase()] = { weighted,
+      max: Math.max(old ? old.max : 0, ...sets.map(oneRepMax)), reps: Math.max(old ? old.reps : 0, ...sets.map(s => s.r)) };
+  }
+  return marks;
+}
+function summary(w, bests) {
+  const all = w.ex.flatMap(e => working(e.sets)), n = all.filter(s => bests.has(s)).length;
+  return `${all.length} set${all.length === 1 ? '' : 's'}${n ? `, ${n} new best${n === 1 ? '' : 's'}` : ''}`;
+}
+// Monday to Sunday, with the days you trained filled in
+function weekStrip() {
+  const now = new Date(), monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+  let count = 0;
+  const days = ['m', 't', 'w', 't', 'f', 's', 's'].map((d, i) => {
+    const from = new Date(monday).setDate(monday.getDate() + i), to = new Date(monday).setDate(monday.getDate() + i + 1);
+    const n = db.workouts.filter(w => w.start >= from && w.start < to).length;
+    count += n;
+    return `<span class="${n ? 'on' : ''} ${+now >= from && +now < to ? 'today' : ''}">${d}</span>`;
+  }).join('');
+  return `<div class="week" role="img" aria-label="${count} workout${count === 1 ? '' : 's'} this week">${days}</div>`;
+}
+// Month calendar: trained days are filled, yellow if you set a new best. Tap one to see only that day.
+let month = null, picked = null; // month: start of the month shown (null = this month), picked: start of a day
+const dayStart = t => new Date(t).setHours(0, 0, 0, 0);
+const shownMonth = () => { const d = month ? new Date(month) : new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); };
+const inMonth = (w, first) => w.start >= +first && w.start < +new Date(first.getFullYear(), first.getMonth() + 1, 1);
+function calendar(bests) {
+  const first = shownMonth(), y = first.getFullYear(), m = first.getMonth(), now = new Date();
+  const list = db.workouts.filter(w => inMonth(w, first)), blanks = (first.getDay() + 6) % 7;
+  let cells = ['m', 't', 'w', 't', 'f', 's', 's'].map(d => `<span class="dow" aria-hidden="true">${d}</span>`).join('') + '<span></span>'.repeat(blanks);
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const at = +new Date(y, m, d), done = list.filter(w => dayStart(w.start) === at), today = at === dayStart(now) ? 'today' : '';
+    const best = done.some(w => w.ex.some(e => e.sets.some(s => bests.has(s))));
+    cells += done.length
+      ? `<button class="on ${best ? 'best' : ''} ${picked === at ? 'picked' : ''}" data-a="pickDay" data-at="${at}" aria-pressed="${picked === at}" aria-label="${esc(day(at) + ', ' + done.map(w => w.name).join(' and ') + (best ? ', new best' : ''))}">${d}</button>`
+      : `<span class="off ${today}">${d}</span>`;
+  }
+  return `<div class="row cal-head"><button data-a="month" data-by="-1" aria-label="Previous month">‹</button>
+      <div style="text-align:center"><h2>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><span class="dim">${list.length} workout${list.length === 1 ? '' : 's'}</span></div>
+      <button data-a="month" data-by="1" aria-label="Next month" ${y === now.getFullYear() && m === now.getMonth() ? 'disabled' : ''}>›</button></div>
+    <div class="cal">${cells}</div>`;
+}
+const notBackedUp = () => db.workouts.filter(w => w.end > (db.lastBackup || 0)).length;
 const findRoutine = id => db.routines.find(r => r.id === id);
 const lastDone = r => newestFirst().find(w => w.routine ? w.routine === r.id : same(w.name, r.name));
 const toRoutine = w => ({ id: newId(), name: w.name, ex: w.ex.map(e => ({ name: e.name, sets: e.sets.length })) });
@@ -227,7 +331,7 @@ function newExercise(name, count) {
   const last = sessions(name)[0], n = count || (last ? last.sets.length : DEFAULT_SETS);
   return { name, sets: Array.from({ length: n }, (_, j) => {
     const s = last && (last.sets[j] || last.sets[last.sets.length - 1]);
-    return { w: s && s.w || '', r: s ? s.r : '', done: false };
+    return { w: s && s.w || '', r: s ? s.r : '', done: false, ...(s && s === last.sets[j] && s.warm && { warm: true }) };
   }) };
 }
 
@@ -246,27 +350,45 @@ function nextSet(i = 0) {
   return null;
 }
 function setBoxes(i) {
-  const e = db.active.ex[i], pb = pbIndex(e);
+  const e = db.active.ex[i], pb = pbIndex(e), last = sessions(e.name)[0];
   return e.sets.map((s, j) => {
-    const here = sel && sel.i === i && sel.j === j;
+    const here = sel && sel.i === i && sel.j === j, 
+      nth = e.sets.slice(0, j).filter(x => !x.warm === !s.warm).length,
+      old = last && last.sets.filter(x => !x.warm === !s.warm)[nth];
     const text = num(s.r) ? setText({ w: num(s.w), r: num(s.r) }) : num(s.w) ? num(s.w) + 'x_' : '_';
-    return `<button class="set ${s.done ? '' : 'todo'} ${j === pb ? 'best' : ''} ${here ? 'sel' : ''}" data-a="select" data-i="${i}" data-j="${j}"
-      aria-pressed="${!!here}" aria-label="Set ${j + 1}, ${text}, ${s.done ? 'logged' : 'not logged'}"><small>${j + 1}${j === pb ? ' best' : s.done ? ' ✓' : ''}</small>${text}</button>`;
-  }).join('') + `<button class="plain" data-a="addSet" data-i="${i}">+ set</button>`;
+    return `<button class="set ${s.done ? '' : 'todo'} ${j === pb ? 'best' : ''} ${here ? 'sel' : ''} ${text.length > 7 ? 'long' : ''} ${s.warm ? 'warm' : ''}" data-a="select" data-i="${i}" data-j="${j}"
+      aria-pressed="${!!here}" aria-label="${s.warm ? 'Warm-up set' : 'Set'} ${j + 1}, ${text}, ${j === pb ? 'new best' : s.done ? 'logged' : 'not logged'}${old ? ', last time ' + setText(old) : ''}"><small>${s.warm ? 'warm-up' : old ? setText(old) : '–'}</small>${text}</button>`;
+  }).join('');
+}
+// Plates to load on each side of the bar
+function platesText(weight) {
+  const bar = BAR[db.unit], w = num(weight);
+  if (w < bar) return `The bar alone is ${bar} ${db.unit}`;
+  let side = (w - bar) / 2;
+  const load = [];
+  for (const p of PLATES[db.unit]) while (side >= p) { load.push(p); side -= p; }
+  const text = load.length ? `Each side: ${load.join(' + ')}` : 'Just the bar';
+  return side > 0.001 ? `${text} (makes ${w - side * 2})` : text;
 }
 function entryBar() {
   const a = db.active, s = selected();
   if (!a.ex.length) return '';
   if (!s) return `<p class="dim">${a.editing ? 'Tap a set to change it' : 'All sets logged'}</p><button class="primary wide" style="margin:6px 0 0" data-a="finish">${a.editing ? 'Save' : 'Finish'}</button>`;
-  const at = `data-i="${sel.i}" data-j="${sel.j}"`, u = STEP[db.unit];
-  return `<div class="row dim"><span>${esc(a.ex[sel.i].name)}, set ${sel.j + 1}</span><button class="plain" style="white-space:nowrap" data-a="dropSet" ${at}>remove set</button></div>
-    <div class="row"><div class="big">
-      <input type="text" inputmode="decimal" data-f="w" ${at} value="${esc(s.w)}" placeholder="bw" aria-label="Weight in ${db.unit}, blank for bodyweight" autocomplete="off">x<input type="text" inputmode="numeric" data-f="r" ${at} value="${esc(s.r)}" placeholder="0" aria-label="Reps" autocomplete="off">
-    </div><button class="${s.done ? '' : 'primary'}" style="min-height:52px;padding:0 20px" data-a="tick" ${at}>${s.done ? 'Undo' : 'Log'}</button></div>
-    <div class="steps">
-      <button data-a="step" data-by="-1" ${at}>-${u} ${db.unit}</button><button data-a="step" data-by="1" ${at}>+${u} ${db.unit}</button>
-      <button data-a="stepReps" data-by="-1" ${at}>-1 rep</button><button data-a="stepReps" data-by="1" ${at}>+1 rep</button>
-    </div>`;
+  const at = `data-i="${sel.i}" data-j="${sel.j}"`, u = `${STEP[db.unit]} ${db.unit}`, name = a.ex[sel.i].name, best = bestSet(name);
+  return `<div class="row dim tools"><button class="plain" data-a="seeHistory" ${best ? '' : 'disabled'}>${best ? 'Best ' + setText(best) : 'First time'}</button>
+      <button class="plain" data-a="warm" ${at} aria-pressed="${!!s.warm}">warm-up</button>
+      <button class="plain" data-a="plates" aria-pressed="${!!db.plates[name.toLowerCase()]}">plates</button>
+      <button class="plain" data-a="dropSet" ${at}>remove set</button></div>
+    ${db.plates[name.toLowerCase()] ? `<p id="plates">${platesText(s.w)}</p>` : ''}
+    <div class="steppers">
+      <div class="stepper"><button data-a="step" data-by="-1" ${at} aria-label="${u} less">–</button><div>
+        <input type="text" inputmode="decimal" data-f="w" ${at} value="${esc(s.w)}" placeholder="bw" aria-label="Weight in ${db.unit}, blank for bodyweight" autocomplete="off">
+      </div><button data-a="step" data-by="1" ${at} aria-label="${u} more">+</button></div>
+      <div class="stepper"><button data-a="stepReps" data-by="-1" ${at} aria-label="One rep less">–</button><div>x
+        <input type="text" inputmode="numeric" data-f="r" ${at} value="${esc(s.r)}" placeholder="0" aria-label="Reps" autocomplete="off">
+      </div><button data-a="stepReps" data-by="1" ${at} aria-label="One rep more">+</button></div>
+    </div>
+    <button class="log ${s.done ? '' : 'primary'}" data-a="tick" ${at}>${s.done ? 'Undo' : 'Log'}&nbsp;<span>${esc(name)}</span>, set ${sel.j + 1}</button>`;
 }
 // Refresh the boxes and entry numbers without rebuilding the screen (keeps the keyboard open)
 function paint(i) {
@@ -278,8 +400,20 @@ function paint(i) {
     if (box.value !== String(s[f])) box.value = s[f];
     fit(box);
   }
+  if ($('#plates')) $('#plates').textContent = platesText(s.w);
 }
-const fit = box => { box.style.width = Math.max(box.dataset.f === 'w' ? 2 : 1, box.value.length) + 0.2 + 'ch'; };
+// Size the reps and note fields to their text
+const ruler = document.createElement('span');
+ruler.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0';
+ruler.setAttribute('aria-hidden', 'true');
+document.body.append(ruler);
+function fit(box) {
+  if (box.dataset.f === 'w') return;
+  const css = getComputedStyle(box);
+  for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'textTransform', 'fontVariantNumeric']) ruler.style[k] = css[k];
+  ruler.textContent = box.value || box.placeholder;
+  box.style.width = Math.ceil(ruler.getBoundingClientRect().width) + 3 + 'px';
+}
 
 // ---------- Screens ----------
 
@@ -291,6 +425,8 @@ let tab = 'train', chosen = '', editingRoutine = null;
 const views = {
   train() {
     return `<h1>Train</h1>
+      ${weekStrip()}
+      ${notBackedUp() >= BACKUP_AFTER ? `<div class="row remind"><span>${notBackedUp()} workouts not backed up</span><button data-a="backup">Back up</button></div>` : ''}
       <button class="primary wide" data-a="blank">Start empty workout</button>
       ${db.routines.map(r => { const last = lastDone(r); return `<section class="card">
         <div class="row"><h2>${esc(r.name)}</h2><button data-a="start" data-id="${esc(r.id)}">Start</button></div>
@@ -323,19 +459,19 @@ const views = {
 
   active() {
     const a = db.active;
-    return `<div class="bar row" id="bar">${a.editing ? '<span>Editing</span>' : '<span class="dim" id="elapsed"></span><span id="rest"></span>'}</div>
-      <p class="dim">${day(a.start)}</p>
-      <input type="text" class="title-input" data-f="name" value="${esc(a.name)}" aria-label="Workout name" autocomplete="off">
-      ${a.ex.map((e, i) => {
-        const last = sessions(e.name)[0], best = bestSet(e.name);
-        return `<section class="card" data-drag="${i}">
-          <div class="row">${grab(e.name)}<button class="plain dim" data-a="dropEx" data-i="${i}" aria-label="Remove ${esc(e.name)}">remove</button></div>
-          <p class="dim">${last ? `Last ${setsText(last.sets)}<br>Best ${setText(best)}` : 'First time'}</p>
-          <input type="text" class="note" data-f="note" data-i="${i}" value="${esc(db.notes[e.name.toLowerCase()] || '')}" placeholder="Add a note" aria-label="Note for ${esc(e.name)}" autocomplete="off">
-          <div class="sets" id="sets-${i}">${setBoxes(i)}</div>
-        </section>`;
-      }).join('')}
-      <div class="card actions">
+    return `<div class="bar row" id="bar">
+        <input type="text" class="title-input" data-f="name" value="${esc(a.name)}" aria-label="Workout name" autocomplete="off">
+        <div class="timers">${a.editing ? `<span class="dim">Editing<br>${day(a.start)}</span>` : '<span class="dim" id="elapsed"></span><br><span id="rest"></span>'}</div>
+      </div>
+      ${a.ex.map((e, i) => `<section class="card" data-drag="${i}">
+          <div class="head">${grab(e.name)}<input type="text" class="note" data-f="note" data-i="${i}" value="${esc(db.notes[e.name.toLowerCase()] || '')}" placeholder="+ note" aria-label="Note for ${esc(e.name)}" autocomplete="off"></div>
+          <div class="sets">
+            <div class="labels" aria-hidden="true">last<b>now</b></div>
+            <div class="boxes" id="sets-${i}">${setBoxes(i)}</div>
+            <button class="add" data-a="addSet" data-i="${i}" aria-label="Add a set">+</button>
+          </div>
+        </section>`).join('')}
+      <div class="actions" style="justify-content:space-between">
         <button class="plain" data-a="openPicker">Add exercise</button>
         <button class="plain" data-a="finish">${a.editing ? 'Save' : 'Finish'}</button>
         <button class="plain" data-a="discard">${a.editing ? 'Cancel editing' : 'Discard'}</button>
@@ -343,34 +479,37 @@ const views = {
   },
 
   history() {
-    const list = newestFirst();
-    return `<h1>History</h1>` + (list.length ? list.map(w => `<section class="card">
+    const bests = bestMarks(), first = shownMonth();
+    const list = newestFirst().filter(w => picked ? dayStart(w.start) === picked : inMonth(w, first));
+    return `<h1>History</h1>${calendar(bests)}${picked ? '<button class="plain" data-a="pickDay" data-at="">show whole month</button>' : ''}` + (list.length ? list.map(w => `<section class="card">
         <h2>${esc(w.name)}</h2>
-        <p class="dim">${day(w.start)}, ${Math.max(1, Math.round((w.end - w.start) / 6e4))} min</p>
-        ${w.ex.map(e => `<p>${esc(e.name)}</p><div class="sets">${e.sets.map(s => `<span class="set">${setText(s)}</span>`).join('')}</div>`).join('')}
+        <p class="dim">${day(w.start)}, ${Math.max(1, Math.round((w.end - w.start) / 6e4))} min, ${summary(w, bests)}</p>
+        ${w.ex.map(e => `<p>${esc(e.name)}</p><div class="chips">${e.sets.map(s => `<span class="${s.warm ? 'warm' : bests.has(s) ? 'best' : ''}">${setText(s)}</span>`).join('')}</div>`).join('')}
         <div class="actions">
           <button class="plain" data-a="edit" data-id="${esc(w.id)}">Edit</button>
           <button class="plain" data-a="saveRoutine" data-id="${esc(w.id)}">Save as routine</button>
           <button class="plain danger" data-a="remove" data-id="${esc(w.id)}">Delete</button>
         </div>
-      </section>`).join('') : `<p>Finished workouts show up here.</p>`);
+      </section>`).join('') : `<p class="dim">${db.workouts.length ? 'No workouts this month.' : 'Finished workouts show up here.'}</p>`);
   },
 
   progress() {
     const names = usedExercises();
     if (!names.length) return `<h1>Progress</h1><p>Finish a workout to see your numbers per exercise.</p>`;
     if (!names.some(n => same(n, chosen))) chosen = names[0];
-    const rows = sessions(chosen);
+    const picker = () => `<select data-f="chosen" aria-label="Exercise">${[...names].sort().map(n => `<option ${same(n, chosen) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+    const rows = sessions(chosen).map(x => ({ ...x, sets: working(x.sets) })).filter(x => x.sets.length);
+    if (!rows.length) return `<h1>Progress</h1>${picker()}<p>Only warm-up sets so far.</p>`;
     // Weighted lifts are ranked by estimated 1RM, bodyweight ones by reps
     const weighted = rows.some(x => x.sets.some(s => s.w));
     const score = x => Math.max(...x.sets.map(s => weighted ? oneRepMax(s) : s.r));
     const best = Math.max(...rows.map(score));
     const show = v => weighted ? `${Math.round(v)} ${db.unit}` : `${v} reps`;
     return `<h1>Progress</h1>
-      <select data-f="chosen" aria-label="Exercise">${[...names].sort().map(n => `<option ${same(n, chosen) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      ${picker()}
       <section class="card" style="margin-top:12px">
         <p class="dim">${weighted ? 'Best estimated one-rep max' : 'Most reps in a set'}</p>
-        <p class="clock">${show(best)}</p>
+        <p style="font-size:34px;font-weight:800;line-height:1.2">${show(best)}</p>
       </section>
       <section class="card">${rows.map(x => `<div class="row" style="padding:8px 0">
         <div><div class="dim">${day(x.start)}</div><div >${setsText(x.sets)}</div></div>
@@ -413,7 +552,7 @@ function render() {
   $('#update').innerHTML = update === 'ready' && !db.active && tab !== 'settings'
     ? '<div class="row"><span>Update ready</span><button class="primary" data-a="reload">Reload</button></div>' : '';
   $('#entry').innerHTML = view === 'active' ? entryBar() : '';
-  document.querySelectorAll('#entry input').forEach(fit);
+  document.querySelectorAll('#entry input, .note').forEach(fit);
   $('#tabs').innerHTML = ['train', 'history', 'progress', 'settings'].map(t =>
     `<button data-a="tab" data-tab="${t}" ${t === tab ? 'aria-current="page"' : ''}>${t === 'train' && db.active ? 'Workout' : t[0].toUpperCase() + t.slice(1)}</button>`).join('');
   tick();
@@ -423,8 +562,7 @@ function tick() {
   if (!a || !$('#rest')) return;
   const rest = Date.now() - a.lastSet, over = !!(a.lastSet && db.rest && rest >= db.rest * 1000);
   $('#bar').classList.toggle('over', over);
-  $('#rest').textContent = !a.lastSet ? '' : over ? 'Rest done ' + clock(rest)
-    : 'Rest ' + clock(rest) + (db.rest ? ' of ' + clock(db.rest * 1000) : '');
+  $('#rest').innerHTML = !a.lastSet ? '' : (over ? 'rest done ' : 'rest ') + `<b>${clock(rest)}</b>`;
   $('#elapsed').textContent = 'Total ' + clock(Date.now() - a.start);
 }
 setInterval(tick, 1000);
@@ -463,6 +601,8 @@ function renderPicker() {
     + (isNew ? `<button data-a="pick" data-name="${esc(q)}"><b>Add “${esc(q)}”</b></button>` : '');
 }
 
+function backedUp() { db.lastBackup = Date.now(); save(); render(); }
+
 // ---------- Renaming ----------
 // Past workouts, routines and notes find an exercise by its name, so a rename can update them all.
 
@@ -487,7 +627,8 @@ function renameEverywhere(from, to) {
   const lists = [...db.workouts, ...db.routines, ...(db.active ? [db.active] : [])];
   for (const x of lists) for (const e of x.ex) if (same(e.name, from)) e.name = to;
   const a = from.trim().toLowerCase(), b = to.toLowerCase(), note = db.notes[a];
-  if (a !== b) { delete db.notes[a]; if (note && !db.notes[b]) db.notes[b] = note; }
+  if (a !== b) { delete db.notes[a]; if (note && !db.notes[b]) db.notes[b] = note;
+    if (db.plates[a]) { delete db.plates[a]; db.plates[b] = true; } }
   if (same(chosen, from)) chosen = to;
 }
 
@@ -496,7 +637,7 @@ function renameEverywhere(from, to) {
 // Also carries the new weight to later unlogged sets that had the same one
 function setWeight(i, j, v) {
   const sets = db.active.ex[i].sets, old = String(sets[j].w);
-  sets.forEach((s, k) => { if (k === j || (k > j && !s.done && String(s.w) === old)) s.w = v; });
+  sets.forEach((s, k) => { if (k === j || (k > j && !s.done && !s.warm === !sets[j].warm && String(s.w) === old)) s.w = v; });
   paint(i);
 }
 
@@ -554,6 +695,17 @@ const actions = {
     save(); render();
     if (sel) $('.set.sel').scrollIntoView({ block: 'nearest' });
   },
+  warm(d) {
+    const s = db.active.ex[d.i].sets[d.j];
+    if (s.warm) delete s.warm; else s.warm = true;
+    save(); render();
+  },
+  plates() {
+    const k = db.active.ex[sel.i].name.toLowerCase();
+    if (db.plates[k]) delete db.plates[k]; else db.plates[k] = true;
+    save(); render();
+  },
+  seeHistory() { chosen = db.active.ex[sel.i].name; tab = 'progress'; render(); scrollTo(0, 0); },
   addSet(d) {
     const sets = db.active.ex[d.i].sets, prev = sets[sets.length - 1];
     sets.push({ w: prev ? prev.w : '', r: prev ? prev.r : '', done: false });
@@ -574,8 +726,11 @@ const actions = {
     const i = +el.closest('[data-drag]').dataset.drag;
     renaming = { i, name: exerciseList()[i].name };
     $('#newName').value = renaming.name; renderRename();
-    $('#rename').showModal(); $('#newName').focus();
+    $('#removeEx').hidden = !(db.active && tab === 'train');
+    $('#rename').showModal();
+    if (editingRoutine && !db.active) $('#newName').focus(); // in a workout, don't pop the keyboard up
   },
+  removeHere() { $('#rename').close(); actions.dropEx({ i: renaming.i }); },
   closeRename() { $('#rename').close(); },
   renameAll() {
     renameEverywhere(renaming.name, $('#newName').value.trim());
@@ -598,14 +753,14 @@ const actions = {
     const a = db.active;
     const ex = a.ex.map(e => ({
       name: e.name,
-      sets: e.sets.filter(s => s.done && num(s.r)).map(s => ({ w: num(s.w), r: num(s.r) })),
+      sets: e.sets.filter(s => s.done && num(s.r)).map(clean),
     })).filter(e => e.sets.length);
     if (!ex.length) return alert('Log at least one set first.');
     const open = a.ex.flatMap(e => e.sets).filter(s => !s.done).length;
     if (open && !confirm(`${open} set${open === 1 ? " isn't" : "s aren't"} logged and won't be saved. Continue?`)) return;
     const w = { id: a.editing || a.id, name: a.name.trim() || 'Workout', routine: a.routine, start: a.start, end: a.end || Date.now(), ex };
     db.workouts = db.workouts.filter(x => x.id !== w.id).concat(w);
-    db.active = null; tab = 'history';
+    db.active = null; tab = 'history'; month = w.start; picked = null;
     save(); render(); scrollTo(0, 0);
   },
   discard() {
@@ -621,9 +776,16 @@ const actions = {
   },
   remove(d) {
     if (!confirm('Delete this workout for good?')) return;
-    db.workouts = db.workouts.filter(w => w.id !== d.id); save(); render();
+    db.workouts = db.workouts.filter(w => w.id !== d.id);
+    if (!db.workouts.some(w => dayStart(w.start) === picked)) picked = null;
+    save(); render();
   },
 
+  month(d) {
+    const f = shownMonth();
+    month = +new Date(f.getFullYear(), f.getMonth() + +d.by, 1); picked = null; render();
+  },
+  pickDay(d) { picked = +d.at && +d.at !== picked ? +d.at : null; render(); },
   reload() { location.reload(); },
   async checkUpdate() {
     update = 'checking'; render();
@@ -636,11 +798,12 @@ const actions = {
     const name = `gym-backup-${new Date().toLocaleDateString('en-CA')}.json`;
     const file = new File([JSON.stringify(db, null, 1)], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { return await navigator.share({ files: [file] }); }
+      try { await navigator.share({ files: [file] }); return backedUp(); }
       catch (e) { if (e.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file); a.download = name; a.click();
+    backedUp();
   },
   restore() { $('#file').click(); },
 };
@@ -658,7 +821,7 @@ document.addEventListener('input', e => {
   if (f === 'name') db.active.name = v;
   else if (f === 'rname') findRoutine(editingRoutine).name = v;
   else if (f === 'rest') db.rest = +v;
-  else if (f === 'note') db.notes[db.active.ex[i].name.toLowerCase()] = v;
+  else if (f === 'note') { db.notes[db.active.ex[i].name.toLowerCase()] = v; fit(e.target); }
   else if (f === 'w') setWeight(i, +j, v);
   else if (f === 'r') { db.active.ex[i].sets[j].r = v; paint(i); }
   else return;
@@ -758,6 +921,8 @@ $('#file').addEventListener('change', async e => {
       unit: d.unit === 'kg' ? 'kg' : 'lb',
       rest: REST_CHOICES.includes(d.rest) ? d.rest : 120,
       hidden: (d.hidden || []).map(String),
+      lastBackup: Date.now(),
+      plates: Object.fromEntries(Object.keys(d.plates || {}).map(k => [k, true])),
       notes: Object.fromEntries(Object.entries(d.notes || {}).map(([k, v]) => [k, String(v)])),
       routines: d.routines ? d.routines.map(r => ({
         id: String(r.id), name: String(r.name),
@@ -768,7 +933,7 @@ $('#file').addEventListener('change', async e => {
         if (!Number.isFinite(w.start)) throw 0;
         return {
           id: String(w.id), name: String(w.name), routine: w.routine && String(w.routine), start: w.start, end: Number(w.end) || w.start,
-          ex: w.ex.map(x => ({ name: String(x.name), sets: x.sets.map(s => ({ w: num(s.w), r: num(s.r) })) })),
+          ex: w.ex.map(x => ({ name: String(x.name), sets: x.sets.map(clean) })),
         };
       }),
     };

@@ -1,7 +1,7 @@
 // Keeps a copy of the app on the phone so it opens offline, and looks for new versions.
 // You don't need to change this file when you change the app, unless you rename the icon.
 const CACHE = 'gym-app-3';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-2.png'];
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-3.png'];
 const READY = 'update-ready'; // saved marker: a newer version is stored but not showing yet
 
 // Download the latest files. If the app itself changed, set the marker.
